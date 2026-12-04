@@ -201,11 +201,89 @@ const ALT = { cama: 0.5, armario: 1.25, sofa: 0.8, rack: 0.5, bancada: 0.9, mesa
 const COR = { cama: 0xe6dccb, armario: 0xc9a27a, sofa: 0x5d6c4b, rack: 0x8f5f3b, bancada: 0x9d9890, mesa: 0xc39463, maquina: 0xe6e6e6, escrivaninha: 0xb58658, centro: 0xc39463, geladeira: 0xb7babd }
 const deco = new THREE.Group()
 const matMovel = {}
+/* DECORAÇÃO COMPLETA (ilustrativa, no estilo das fotos do decorado): cama com cabeceira estofada, roupa de cama e criados,
+   sofá com almofadas, tapetes, mesa com cadeiras e pendente, armários com portas, cozinha com pia e cooktop,
+   banheiros com bancada, espelho, vaso e box. Geometria simples e materiais compartilhados para ficar leve. */
+for (const t of Object.keys(COR)) matMovel[t] = new THREE.MeshStandardMaterial({ color: COR[t], roughness: 0.8 })
+const MD = (c, r = .8, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o })
+const MT = { linho: MD(0xf4f0e8, .95), trav: MD(0xfbf9f4, .95), manta: MD(0x6e7d58, .9), cab: MD(0xcdb89c, .95), mad: MD(0xa8774a, .7), madE: MD(0x5b3b24, .7),
+  preto: MD(0x1d1e20, .5, { metalness: .4 }), louca: MD(0xf6f6f3, .25), vidro: MD(0xcfe3ea, .1, { transparent: true, opacity: .28 }), espelho: MD(0xdfe6ea, .05, { metalness: .9 }),
+  tapete: MD(0xd8ccb6, 1), tapete2: MD(0x8b7b63, 1), folha: MD(0x4d7a3c, .9), vaso: MD(0xd8cfc0, .8), almof: MD(0xc89b4c, .95), almof2: MD(0xe9e2d3, .95),
+  luz: new THREE.MeshBasicMaterial({ color: 0xffe2b0 }), cupula: MD(0xf1e6d2, .9, { emissive: 0x6b4a1e, emissiveIntensity: .35 }), inox: MD(0xc4c8cb, .3, { metalness: .8 }), pedra: MD(0x2f2f31, .35) }
+const caixa = (g, w, h, d, m, x, y, z, sombra) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); if (sombra) b.castShadow = true; b.receiveShadow = true; g.add(b); return b }
+const cil = (g, r1, r2, h, m, x, y, z, n = 16) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, n), m); c.position.set(x, y, z); g.add(c); return c }
+const planta = (g, x, z, h = 1.1) => { cil(g, .17, .13, .38, MT.vaso, x, .19, z); const f = new THREE.Mesh(new THREE.IcosahedronGeometry(.3, 0), MT.folha); f.scale.set(1, h / .6, 1); f.position.set(x, .38 + h / 2 - .05, z); g.add(f) }
+const abajur = (g, x, y, z) => { cil(g, .05, .07, .3, MT.mad, x, y + .15, z, 10); cil(g, .1, .15, .2, MT.cupula, x, y + .38, z, 14) }
+const pendente = (g, x, z, r = .2) => { cil(g, .006, .006, .8, MT.preto, x, PE - .4, z, 4); cil(g, .04, r, .22, MT.cupula, x, PE - .9, z, 18); cil(g, .07, .07, .03, MT.luz, x, PE - 1.0, z, 10) }
+const cadeira = (g, x, z, ry) => { const c = new THREE.Group(); caixa(c, .44, .06, .44, MT.almof2, 0, .46, 0); caixa(c, .44, .42, .05, MT.almof2, 0, .7, -.2); for (const a of [-.19, .19]) for (const b of [-.19, .19]) caixa(c, .03, .44, .03, MT.mad, a, .22, b); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c) }
+/* lado do móvel encostado na parede: o lado com parede mais próxima */
+const distParede = (px, pz) => { let m = 9; for (const [a, b, c, d] of PAREDES) { const dx = Math.max(a * W - px, 0, px - c * W), dz = Math.max(b * D - pz, 0, pz - d * D); m = Math.min(m, Math.hypot(dx, dz)) } return m }
+function fundo(x0, y0, x1, y1, lados) { const cx = (x0 + x1) / 2 * W, cz = (y0 + y1) / 2 * D, pt = { '-z': [cx, y0 * D - .06], '+z': [cx, y1 * D + .06], '-x': [x0 * W - .06, cz], '+x': [x1 * W + .06, cz] }; let best = lados[0], bd = 9; for (const l of lados) { const d = distParede(...pt[l]); if (d < bd) { bd = d; best = l } } return best }
+/* grupo local: X = comprimento, Z = profundidade, fundo (parede) em -Z */
+function local(x0, y0, x1, y1, lado) { const g = new THREE.Group(), sx = (x1 - x0) * W, sz = (y1 - y0) * D; g.position.set(X((x0 + x1) / 2), 0, Z((y0 + y1) / 2)); const R = { '-z': 0, '+z': Math.PI, '-x': Math.PI / 2, '+x': -Math.PI / 2 }; g.rotation.y = R[lado]; deco.add(g); return lado[1] === 'z' ? [g, sx, sz] : [g, sz, sx] }
+const lados = (x0, y0, x1, y1, curto) => { const sx = (x1 - x0) * W, sz = (y1 - y0) * D; return (sx > sz) === curto ? ['-x', '+x'] : ['-z', '+z'] }
+const CASAL = []
 for (const [t, x0, y0, x1, y1] of MOVEIS) {
-  matMovel[t] ??= new THREE.MeshStandardMaterial({ color: COR[t] || 0xbbbbbb, roughness: 0.8 })
-  const h = ALT[t] || 0.6, m = new THREE.Mesh(new THREE.BoxGeometry((x1 - x0) * W, h, (y1 - y0) * D), matMovel[t])
-  m.position.set(X((x0 + x1) / 2), h / 2, Z((y0 + y1) / 2)); m.castShadow = m.receiveShadow = true; deco.add(m)
+  if (t === 'cama') {
+    const [g, L, P] = local(x0, y0, x1, y1, fundo(x0, y0, x1, y1, lados(x0, y0, x1, y1, true))); const casal = L > 1.2; if (casal) CASAL.push([g, P])
+    caixa(g, L + .04, .26, P, MT.madE, 0, .13, 0, true); caixa(g, L - .02, .22, P - .06, MT.linho, 0, .37, .01)
+    caixa(g, L + .03, .07, P * .64, matMovel.cama, 0, .49, P * .18, true); caixa(g, L + .05, .075, P * .2, MT.manta, 0, .5, P * .36)
+    const nT = casal ? 2 : 1; for (let i = 0; i < nT; i++) { const tx = nT === 1 ? 0 : (i ? 1 : -1) * L / 4; const tv = caixa(g, Math.min(.6, L / nT - .08), .15, .34, MT.trav, tx, .55, -P / 2 + .26); tv.rotation.x = -.35; caixa(g, .36, .3, .1, i ? MT.almof : MT.almof2, tx * .7, .62, -P / 2 + .45).rotation.x = -.3 }
+    caixa(g, L + (casal ? .9 : .5), casal ? 1.25 : 1.05, .07, MT.cab, 0, casal ? .63 : .53, -P / 2 + .045, true)
+    for (const sx of casal ? [-1, 1] : [1]) { const nx = sx * (L / 2 + .3); caixa(g, .46, .48, .4, MT.mad, nx, .3, -P / 2 + .22, true); caixa(g, .42, .02, .02, MT.preto, nx, .4, -P / 2 + .43); abajur(g, nx, .54, -P / 2 + .2) }
+    caixa(g, L + 1, .012, P * .62, MT.tapete, 0, .006, P * .25)
+  } else if (t === 'sofa') {
+    const [g, L, P] = local(x0, y0, x1, y1, fundo(x0, y0, x1, y1, lados(x0, y0, x1, y1, false))); const m = matMovel.sofa
+    caixa(g, L, .26, P, MT.madE, 0, .17, 0, true); caixa(g, L - .3, .16, P - .25, m, 0, .38, .1); caixa(g, L, .45, .22, m, 0, .52, -P / 2 + .11, true)
+    for (const sx of [-1, 1]) caixa(g, .16, .58, P, m, sx * (L / 2 - .08), .35, 0, true)
+    for (const sx of [-1, 1]) { const a = caixa(g, .42, .4, .13, sx < 0 ? MT.almof : MT.almof2, sx * (L / 2 - .42), .64, -P / 2 + .3); a.rotation.set(-.25, sx * .25, 0) }
+    caixa(g, L + .9, .012, 1.9, MT.tapete2, 0, .006, P / 2 + .85); cil(g, .38, .38, .05, MT.mad, 0, .38, P / 2 + .75, 24); cil(g, .3, .3, .34, MT.madE, 0, .17, P / 2 + .75, 24)
+    planta(g, L / 2 + .35, -P / 2 + .25, 1.2); abajur(g, -L / 2 - .3, 0, -P / 2 + .2)
+  } else if (t === 'rack') {
+    const [g, L, P] = local(x0, y0, x1, y1, fundo(x0, y0, x1, y1, lados(x0, y0, x1, y1, false)))
+    caixa(g, L * .8, .42, Math.max(P, .4), matMovel.rack, 0, .38, Math.max(P, .4) / 2 - P / 2, true); for (let i = -1; i <= 1; i++) caixa(g, .01, .36, .01, MT.preto, i * L * .2, .38, Math.max(P, .4) - P / 2 + .005)
+    cil(g, .07, .05, .26, MT.vaso, L * .3, .72, .15, 10); caixa(g, .3, .05, .2, MT.mad, -L * .28, .62, .15)
+  } else if (t === 'armario') {
+    const [g, L, P] = local(x0, y0, x1, y1, fundo(x0, y0, x1, y1, lados(x0, y0, x1, y1, false))); const H = 2.35
+    caixa(g, L, H, P, matMovel.armario, 0, H / 2, 0, true); const n = Math.max(2, Math.round(L / .5))
+    for (let i = 1; i < n; i++) caixa(g, .008, H - .04, .006, MT.madE, -L / 2 + i * L / n, H / 2, P / 2 + .003)
+    for (let i = 0; i < n; i += 2) caixa(g, .015, .5, .02, MT.preto, -L / 2 + (i + 1) * L / n + (i + 1 < n ? 0 : -.06), 1.15, P / 2 + .012)
+  } else if (t === 'bancada') {
+    const [g, L, P] = local(x0, y0, x1, y1, fundo(x0, y0, x1, y1, lados(x0, y0, x1, y1, false))); const banho = L < 1.2
+    caixa(g, L, banho ? .55 : .84, P - .02, matMovel.armario, 0, banho ? .55 : .42, -.01, true); caixa(g, L + .02, .04, P + .03, matMovel.bancada, 0, banho ? .84 : .86, 0)
+    if (banho) { caixa(g, .42, .1, .32, MT.louca, 0, .91, .02); cil(g, .012, .012, .18, MT.inox, 0, .95, -P / 2 + .06, 6); caixa(g, L * .9, .8, .02, MT.espelho, 0, 1.45, -P / 2 + .012); caixa(g, L * .9, .02, .04, MT.luz, 0, 1.87, -P / 2 + .03) }
+    else { for (let i = -1; i <= 1; i++) caixa(g, .01, .7, .006, MT.madE, i * L / 3, .42, P / 2 - .005); caixa(g, .55, .02, .38, MT.inox, -L * .18, .89, 0); cil(g, .012, .012, .3, MT.inox, -L * .18, 1.02, -P / 2 + .08, 6)
+      caixa(g, .6, .015, .5, MT.pedra, L * .22, .885, 0); caixa(g, L, .7, .34, matMovel.armario, 0, 1.85, -P / 2 + .17, true); caixa(g, L, .03, .3, MT.luz, 0, 1.49, -P / 2 + .17)
+      cil(g, .1, .08, .18, MT.vaso, L * .42, .97, .02, 10) }
+  } else if (t === 'geladeira') {
+    const [g, L, P] = local(x0, y0, x1, y1, fundo(x0, y0, x1, y1, lados(x0, y0, x1, y1, false)))
+    caixa(g, L, 1.85, P, MT.inox, 0, .925, 0, true); caixa(g, L, .01, .01, MT.preto, 0, 1.25, P / 2 + .003); caixa(g, .02, .5, .03, MT.preto, L / 2 - .08, 1.5, P / 2 + .02)
+  } else if (t === 'mesa') {
+    const g = new THREE.Group(), L = (x1 - x0) * W, P = (y1 - y0) * D; g.position.set(X((x0 + x1) / 2), 0, Z((y0 + y1) / 2)); deco.add(g)
+    const lx = L > P, A = Math.max(L, P), B = Math.min(L, P), tt = caixa(g, lx ? A * .8 : B * .7, .045, lx ? B * .7 : A * .8, matMovel.mesa, 0, .75, 0, true)
+    const tw = tt.geometry.parameters.width, td = tt.geometry.parameters.depth; for (const a of [-1, 1]) for (const b of [-1, 1]) caixa(g, .05, .73, .05, MT.madE, a * (tw / 2 - .1), .365, b * (td / 2 - .1))
+    const n = Math.max(1, Math.floor((lx ? tw : td) / .6)); for (let i = 0; i < n; i++) { const u = (i - (n - 1) / 2) * .6; if (lx) { cadeira(g, u, td / 2 + .2, Math.PI); cadeira(g, u, -td / 2 - .2, 0) } else { cadeira(g, tw / 2 + .2, u, -Math.PI / 2); cadeira(g, -tw / 2 - .2, u, Math.PI / 2) } }
+    caixa(g, tw + 1, .012, td + 1, MT.tapete, 0, .006, 0); pendente(g, 0, 0, .25); cil(g, .12, .09, .12, MT.vaso, 0, .83, 0, 12)
+  } else if (t === 'escrivaninha') {
+    const [g, L, P] = local(x0, y0, x1, y1, fundo(x0, y0, x1, y1, lados(x0, y0, x1, y1, false)))
+    caixa(g, L, .04, Math.max(P, .5), matMovel.escrivaninha, 0, .75, 0, true); for (const a of [-1, 1]) caixa(g, .04, .73, Math.max(P, .5) - .04, MT.madE, a * (L / 2 - .03), .365, 0)
+    caixa(g, .5, .32, .02, MT.preto, 0, 1.0, -.12); caixa(g, .06, .14, .06, MT.preto, 0, .83, -.12); abajur(g, L / 2 - .2, .77, -.1); cadeira(g, 0, P / 2 + .35, Math.PI)
+    caixa(g, L, .03, .22, MT.mad, 0, 1.55, -P / 2 + .11); for (let i = 0; i < 3; i++) caixa(g, .05, .22, .16, i ? MT.almof2 : MT.almof, -L / 3 + i * .08, 1.68, -P / 2 + .11)
+  }
 }
+/* banheiros: vaso, box de vidro com chuveiro e (no social) bancada com espelho. Posições ilustrativas dentro do cômodo. */
+const vaso = (x, z, ry) => { const g = new THREE.Group(); caixa(g, .38, .38, .5, MT.louca, 0, .2, .05); caixa(g, .4, .35, .17, MT.louca, 0, .55, -.2); g.position.set(x, 0, z); g.rotation.y = ry; deco.add(g) }
+const box = (x0, z0, x1, z1, vidroZ) => { const g = deco; caixa(g, (x1 - x0), .03, (z1 - z0), MT.pedra, (x0 + x1) / 2, .015, (z0 + z1) / 2); caixa(g, (x1 - x0), 1.95, .012, MT.vidro, (x0 + x1) / 2, 1.0, vidroZ); cil(g, .13, .13, .02, MT.inox, (x0 + x1) / 2, 2.15, (z0 + z1) / 2, 16) }
+/* banho da suíte (x .46–.56, z .64–1): bancada já existe; vaso e box no fundo */
+vaso(X(.465) + .3, Z(.80), Math.PI / 2); box(X(.459), Z(.88), X(.556), Z(.988), Z(.88))
+/* banho social (x .01–.17, z .39–.66) */
+{ const [g, L, P] = local(.013, .41, .055, .52, '-x'); caixa(g, L, .55, P, matMovel.armario, 0, .55, 0, true); caixa(g, L + .02, .04, P + .03, matMovel.bancada, 0, .84, 0); caixa(g, .42, .1, .3, MT.louca, 0, .91, .02); caixa(g, L * .9, .8, .02, MT.espelho, 0, 1.45, -P / 2 + .012); caixa(g, L * .9, .02, .04, MT.luz, 0, 1.87, -P / 2 + .03) }
+vaso(X(.013) + .3, Z(.57), Math.PI / 2); box(X(.0125), Z(.6), X(.11), Z(.655), Z(.6))
+/* ripado também na cabeceira da suíte, como no decorado */
+for (const [g, P] of CASAL.slice(-1)) { caixa(g, 2.6, PE - .02, .012, matMovel.rack, 0, (PE - .02) / 2, -P / 2 - .002); for (let i = -12; i <= 12; i++) caixa(g, .035, PE - .02, .012, MT.madE, i * .1, (PE - .02) / 2, -P / 2 + .008) }
+/* varanda gourmet: churrasqueira na ponta da bancada e plantas */
+{ const gx = X(.967), gz = Z(.07); caixa(deco, .5, 1.0, .5, MT.pedra, gx, 1.38, gz, true) }
+planta(deco, X(.79), Z(.05), 1.3); planta(deco, X(.86), Z(.32), 1)
 scene.add(deco)
 /* ripado de madeira atrás da TV, como na foto do living Belvoir */
 {
@@ -247,7 +325,7 @@ function setEstilo(k) {
   estilo = k; deco.visible = k !== 'vazio'
   const e = ESTILOS[k]
   if (e) for (const t in matMovel) { matMovel[t].color.set(e.cor[t] ?? COR[t]); matMovel[t].metalness = e.metal?.[t] ?? 0; matMovel[t].roughness = e.brilho?.[t] ?? .8 }
-  $('estiloTag').textContent = k === 'vazio' ? 'Sem móveis' : k === 'decorado' ? 'Móveis ilustrativos (cores do decorado)' : `Decoração ${e.nome.toLowerCase()} · sugestão ilustrativa`
+  $('estiloTag').textContent = k === 'vazio' ? 'Sem móveis' : k === 'decorado' ? 'Decoração ilustrativa no estilo do decorado' : `Decoração ${e.nome.toLowerCase()} · sugestão ilustrativa`
   $('sEstilo').value = k; if (PARADAS[atual]) mostrarTexto(PARADAS[atual], atual); render()
 }
 
