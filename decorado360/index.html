@@ -3,7 +3,7 @@
 <head><meta name="copyright" content="© 2026 Elora Core AI. Todos os direitos reservados."><meta name="author" content="Elora Core AI"><script>/* (c) 2026 Elora Core AI. Todos os direitos reservados. Copia, revenda ou uso sem autorizacao proibidos. */(function(){var h=location.hostname;if(!/^(projetos-3d|elora-core-ai|eloracoreai)\.github\.io$|^localhost$|^127\.0\.0\.1$/.test(h)){document.open();document.write('<body style="background:#070b18;color:#f4f1ea;font-family:sans-serif;padding:32px">C\u00f3pia n\u00e3o autorizada. Conte\u00fado protegido \u00b7 Elora Core AI</body>');document.close();throw 0}addEventListener('contextmenu',function(e){e.preventDefault()});addEventListener('dragstart',function(e){if(e.target.tagName==='IMG')e.preventDefault()});addEventListener('keydown',function(e){var k=(e.key||'').toLowerCase();if((e.ctrlKey||e.metaKey)&&(k==='s'||k==='u'||(e.shiftKey&&(k==='i'||k==='j'||k==='c')))||k==='f12')e.preventDefault()})})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pátio Europa · Decorado 360°</title>
+<title>Pátio Europa · Tour do decorado</title>
 <meta name="description" content="Visita imersiva ao apartamento decorado do Pátio Europa · Torre Zurique, cômodo a cômodo.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -38,21 +38,27 @@ button,a{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text
 #k.ia{background:#d2a15a;color:#14110b}
 #chips button.on{background:#fff;color:#0b1530;border-color:#fff}
 #chips button small{font-weight:500;opacity:.7;margin-left:4px}
-#dica{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);z-index:2;pointer-events:none;background:rgba(7,11,24,.6);border:1px solid var(--line);border-radius:99px;padding:10px 16px;font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;transition:opacity .6s;white-space:nowrap}
+#dica{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);z-index:2;pointer-events:none;max-width:88vw;text-align:center;white-space:normal!important;background:rgba(7,11,24,.6);border:1px solid var(--line);border-radius:99px;padding:10px 16px;font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;transition:opacity .6s;white-space:nowrap}
 #dica.sai{opacity:0}
 #aviso{position:fixed;left:14px;right:14px;bottom:max(8px,env(safe-area-inset-bottom));z-index:3;font-size:10.5px;color:var(--faint);line-height:1.35;text-align:center}
 #aviso b{color:var(--muted);font-weight:500}
 @media (max-width:560px){#marca{font-size:19px}#acoes a.pc{display:none}#tx{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 112px)}}
 @media (orientation:landscape) and (max-height:500px){#tx{bottom:100px}#t{font-size:28px}#s{display:none}#nav{bottom:34px}}
+.strip{position:absolute;left:0;top:50%;will-change:transform}
+.strip .tl{position:absolute;top:0;height:100%;overflow:hidden}.strip .tl img{position:static!important;transform:none;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}.strip .tl.esp img{transform:scaleX(-1)}
+.hs{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2}
+.hs i{font-style:normal;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#0b1530;font-size:20px;font-weight:700;box-shadow:0 0 0 6px rgba(255,255,255,.28),0 8px 22px rgba(0,0,0,.35);animation:pul 2.2s ease-in-out infinite}
+.hs span{background:rgba(7,11,24,.72);border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+@keyframes pul{50%{box-shadow:0 0 0 12px rgba(255,255,255,.08),0 8px 22px rgba(0,0,0,.35)}}
 </style>
 </head>
 <body>
 <div id="palco"></div><div class="vel"></div>
 <div id="topo">
-  <div id="marca">Pátio Europa<small>Decorado 360°</small></div>
-  <div id="acoes"><button id="giro" aria-label="Girar com o celular">Mover o celular</button><a href="../tour/?modo=andar">Andar no 3D</a><a class="pc" href="../">Voltar ao prédio</a></div>
+  <div id="marca">Pátio Europa<small>Tour do decorado</small></div>
+  <div id="acoes"><button id="giro" aria-label="Girar com o celular">Virar o celular</button><a href="../tour/?modo=casa">Planta 3D</a><a class="pc" href="../">Voltar ao prédio</a></div>
 </div>
-<div id="dica">↔ Arraste para olhar em volta</div>
+<div id="dica">↔ Arraste para olhar · toque nos círculos para mudar de ambiente</div>
 <div id="tx"><div id="k"></div><div id="t"></div><div id="s"></div></div>
 <div id="nav"><button class="seta" id="ant" aria-label="Cômodo anterior">◀</button><div id="chips"></div><button class="seta" id="prox" aria-label="Próximo cômodo">▶</button></div>
 <div id="aviso">Fotos reais do decorado (book JNZ). Suíte e dormitório: imagens ilustrativas no estilo do decorado. Imagens ilustrativas · <b>Powered by Elora Core AI</b></div>
@@ -65,36 +71,45 @@ var C=[
  {id:'dormitorio',f:'https://d8j0ntlcm91z4.cloudfront.net/user_3MtKTHx1AcnJBsOwdOnn8NMKzS8/hf_20261204_142758_60e76bde-ddbc-4ea6-8e50-e8e469272fa1.png',n:'Dormitório',p:'Imagem ilustrativa',ia:1,t:'Dormitório no mesmo estilo, cores e materiais das fotos do decorado. Imagem ilustrativa: o book não tem foto deste cômodo.'},
  {id:'living-peter',tag:'Peter',f:'living-peter.webp',n:'Living',p:'Planta Peter · 81 m²',t:'Living do decorado da planta Peter, com 3 dormitórios.'},
  {id:'gourmet-peter',tag:'Peter',f:'gourmet-peter.webp',n:'Espaço gourmet',p:'Planta Peter · 81 m²',t:'Área gourmet do decorado da planta Peter.'}];
-var palco=document.getElementById('palco'),chips=document.getElementById('chips'),i=0,cur=null,img=null;
-var st={x:0,y:0,vx:0,vy:0,z:(matchMedia('(hover:hover) and (pointer:fine)').matches?1.12:1.35),drag:false,lx:0,ly:0,ocioso:0,auto:1,gyro:false,g0:null};
-var SF=[['Dormitório 2',5],['Banhos',7]];
-chips.innerHTML=C.map(function(c,k){return '<button data-k="'+k+'">'+c.n+(c.tag?'<small>'+c.tag+'</small>':c.ia?'<small>ilustrativa</small>':'')+'</button>'}).join('')+SF.map(function(x){return '<a class="sf" href="../tour/?p='+x[1]+'">'+x[0]+'<small>3D</small></a>'}).join('');
-function lim(){if(!img||!img.naturalWidth)return{mx:0,my:0,w:0,h:0};var W=innerWidth,H=innerHeight,s=Math.max(W/img.naturalWidth,H/img.naturalHeight)*st.z,w=img.naturalWidth*s,h=img.naturalHeight*s;return{mx:Math.max(0,(w-W)/2),my:Math.max(0,(h-H)/2),w:w,h:h}}
-function aplica(){if(!img)return;var L=lim();st.x=Math.max(-L.mx,Math.min(L.mx,st.x));st.y=Math.max(-L.my,Math.min(L.my,st.y));img.style.width=L.w+'px';img.style.height=L.h+'px';img.style.transform='translate3d('+(-L.w/2+st.x)+'px,'+(-L.h/2+st.y)+'px,0)'}
-function mostra(n){i=(n+C.length)%C.length;var c=C[i],d=document.createElement('div');d.className='cena';var fd=document.createElement('div');fd.className='fd';fd.style.backgroundImage='url('+c.f+')';var im=new Image();im.alt=c.n;im.draggable=false;im.src=c.f;d.appendChild(fd);d.appendChild(im);palco.appendChild(d);
- var pronto=function(){img=im;var L=lim();st.x=L.mx*.6;st.y=0;st.vx=0;st.vy=0;st.auto=-1;st.ocioso=0;aplica();requestAnimationFrame(function(){d.classList.add('on')});var old=cur;cur=d;if(old){old.classList.remove('on');setTimeout(function(){old.remove()},950)}};
- if(im.complete&&im.naturalWidth)pronto();else im.onload=pronto;
- im.onerror=function(){d.remove();if(c.ia&&!c.falhou){c.falhou=1;mostra(i+1)}};
+var palco=document.getElementById('palco'),chips=document.getElementById('chips'),i=0,cur=null,img=null,strip=null;
+var FINO=matchMedia('(hover:hover) and (pointer:fine)').matches;
+var st={x:0,y:0,vx:0,vy:0,z:FINO?1.0:1.12,drag:false,lx:0,ly:0,ocioso:0,auto:1,gyro:false,g0:null};
+/* pontos para ir de um ambiente a outro: [id destino, posição na foto (0 a 1), altura (0 a 1)] */
+var HS={sala:[['cozinha',.12,.42],['suite',.4,.36],['dormitorio',.62,.36],['varanda',.88,.42]],cozinha:[['sala',.18,.42],['varanda',.82,.42]],varanda:[['sala',.2,.42],['cozinha',.8,.42]],suite:[['sala',.18,.42],['dormitorio',.82,.42]],dormitorio:[['sala',.18,.42],['suite',.82,.42]],'living-peter':[['gourmet-peter',.8,.42],['sala',.2,.42]],'gourmet-peter':[['living-peter',.2,.42],['sala',.8,.42]]};
+var SF=[];
+chips.innerHTML=C.map(function(c,k){return '<button data-k="'+k+'">'+c.n+(c.tag?'<small>'+c.tag+'</small>':c.ia?'<small>ilustrativa</small>':'')+'</button>'}).join('');
+function idx(id){return C.findIndex(function(c){return c.id===id})}
+/* volta de 360°: a foto e a mesma foto espelhada formam uma faixa contínua que dá a volta completa */
+function lim(){if(!img||!img.naturalWidth)return{w:1,h:1,mx:0,my:0};var s0=Math.max(innerWidth/img.naturalWidth,innerHeight/img.naturalHeight)*st.z,w=img.naturalWidth*s0,h=img.naturalHeight*s0;return{w:w,h:h,mx:Math.max(0,(w-innerWidth)/2),my:Math.max(0,(h-innerHeight)/2)}}
+function aplica(){if(!strip)return;var L=lim();st.x=Math.max(-L.mx,Math.min(L.mx,st.x));st.y=Math.max(-L.my,Math.min(L.my,st.y));strip.style.width=L.w+'px';strip.style.height=L.h+'px';var t=strip.firstChild;t.style.width=L.w+'px';t.style.left='0px';strip.style.transform='translate3d('+(innerWidth/2-L.w/2-st.x)+'px,'+(-L.h/2+st.y)+'px,0)'}
+function mostra(n){i=(n+C.length)%C.length;var c=C[i],d=document.createElement('div');d.className='cena';var fd=document.createElement('div');fd.className='fd';fd.style.backgroundImage='url('+c.f+')';d.appendChild(fd);
+ var sp=document.createElement('div');sp.className='strip';var im0=null;
+ for(var k=0;k<1;k++){var t=document.createElement('div');t.className='tl'+(k%2?' esp':'');var im=new Image();im.alt=c.n;im.draggable=false;im.src=c.f;t.appendChild(im);if(!k)im0=im;
+  (HS[c.id]||[]).forEach(function(h){var j=idx(h[0]);if(j<0)return;var b=document.createElement('button');b.className='hs';b.style.left=((k%2?1-h[1]:h[1])*100)+'%';b.style.top=(h[2]*100)+'%';b.innerHTML='<i>➜</i><span>'+C[j].n+'</span>';b.onpointerdown=function(e){e.stopPropagation()};b.onclick=function(e){e.stopPropagation();mostra(j)};t.appendChild(b)});sp.appendChild(t)}
+ d.appendChild(sp);palco.appendChild(d);
+ var pronto=function(){img=im0;strip=sp;var L=lim();st.x=0;st.y=0;st.vx=0;st.vy=0;st.ocioso=0;st.g0=null;aplica();requestAnimationFrame(function(){d.classList.add('on')});var old=cur;cur=d;if(old){old.classList.remove('on');setTimeout(function(){old.remove()},950)}};
+ if(im0.complete&&im0.naturalWidth)pronto();else im0.onload=pronto;
+ im0.onerror=function(){d.remove();if(c.ia&&!c.falhou){c.falhou=1;mostra(i+1)}};
  document.getElementById('k').textContent=c.p+' · '+(i+1)+' de '+C.length;document.getElementById('k').classList.toggle('ia',!!c.ia);document.getElementById('t').textContent=c.n;document.getElementById('s').textContent=c.t;
  chips.querySelectorAll('button').forEach(function(b,k){b.classList.toggle('on',k===i);if(k===i)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
  try{history.replaceState(null,'','?c='+c.id)}catch(e){}
  var pr=new Image();pr.src=C[(i+1)%C.length].f}
-var ult=0;function tick(t){var dt=ult?Math.min(64,t-ult):16;ult=t;if(!st.drag&&img){if(Math.abs(st.vx)>.01||Math.abs(st.vy)>.01){st.x+=st.vx*dt;st.y+=st.vy*dt;st.vx*=Math.pow(.94,dt/16);st.vy*=Math.pow(.94,dt/16)}else if(!st.gyro){st.ocioso+=dt;if(st.ocioso>1800){var L=lim();if(L.mx>2){st.x+=st.auto*dt*.018;if(st.x<=-L.mx||st.x>=L.mx)st.auto*=-1}else if(L.my>2){st.y+=st.auto*dt*.018;if(st.y<=-L.my||st.y>=L.my)st.auto*=-1}}}aplica()}requestAnimationFrame(tick)}
+var ult=0;function tick(t){var dt=ult?Math.min(64,t-ult):16;ult=t;if(!st.drag&&strip){if(Math.abs(st.vx)>.01||Math.abs(st.vy)>.01){st.x-=st.vx*dt;st.y+=st.vy*dt;st.vx*=Math.pow(.94,dt/16);st.vy*=Math.pow(.94,dt/16)}else if(!st.gyro){st.ocioso+=dt;if(st.ocioso>1800){var L=lim();st.x+=st.auto*dt*.025;if(st.x<=-L.mx||st.x>=L.mx)st.auto*=-1}}aplica()}requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
-var dica=document.getElementById('dica');function some(){dica.classList.add('sai')}setTimeout(some,3500);
+var dica=document.getElementById('dica');function some(){dica.classList.add('sai')}setTimeout(some,4000);
 palco.addEventListener('pointerdown',function(e){st.drag=true;st.lx=e.clientX;st.ly=e.clientY;st.vx=st.vy=0;st.ocioso=0;st.lt=performance.now();palco.setPointerCapture(e.pointerId);some()});
-palco.addEventListener('pointermove',function(e){if(!st.drag)return;var dx=e.clientX-st.lx,dy=e.clientY-st.ly,t=performance.now(),dt=Math.max(8,t-st.lt);st.x+=dx;st.y+=dy;st.vx=dx/dt;st.vy=dy/dt;st.lx=e.clientX;st.ly=e.clientY;st.lt=t;aplica()});
-function solta(){if(!st.drag)return;st.drag=false;st.ocioso=0;if(Math.abs(st.vx)>0)st.auto=st.vx>0?1:-1}
+palco.addEventListener('pointermove',function(e){if(!st.drag)return;var dx=e.clientX-st.lx,dy=e.clientY-st.ly,t=performance.now(),dt=Math.max(8,t-st.lt);st.x-=dx;st.y+=dy;st.vx=dx/dt;st.vy=dy/dt;st.lx=e.clientX;st.ly=e.clientY;st.lt=t;aplica()});
+function solta(){if(!st.drag)return;st.drag=false;st.ocioso=0;if(Math.abs(st.vx)>0)st.auto=st.vx>0?-1:1}
 palco.addEventListener('pointerup',solta);palco.addEventListener('pointercancel',solta);
-palco.addEventListener('wheel',function(e){e.preventDefault();st.z=Math.max(1.1,Math.min(2.2,st.z*(e.deltaY>0?.94:1.06)));st.ocioso=0;aplica()},{passive:false});
+palco.addEventListener('wheel',function(e){e.preventDefault();st.z=Math.max(1,Math.min(2,st.z*(e.deltaY>0?.94:1.06)));st.ocioso=0;aplica()},{passive:false});
 chips.addEventListener('click',function(e){var b=e.target.closest('button');if(b)mostra(+b.dataset.k)});
 document.getElementById('ant').onclick=function(){mostra(i-1)};document.getElementById('prox').onclick=function(){mostra(i+1)};
 addEventListener('keydown',function(e){if(e.key==='ArrowRight')mostra(i+1);else if(e.key==='ArrowLeft')mostra(i-1)});
 addEventListener('resize',aplica);
-/* giroscópio: move a foto conforme o celular */
+/* virar o celular: a bússola gira a volta de 360° e a inclinação olha para cima e para baixo */
 var giro=document.getElementById('giro');
-function ori(e){if(e.gamma==null)return;if(!st.g0)st.g0={a:e.gamma,b:e.beta};var L=lim();st.x=Math.max(-L.mx,Math.min(L.mx,-(e.gamma-st.g0.a)/30*L.mx));st.y=Math.max(-L.my,Math.min(L.my,-(e.beta-st.g0.b)/30*L.my));aplica()}
-if(!('DeviceOrientationEvent' in window)||matchMedia('(hover:hover) and (pointer:fine)').matches)giro.style.display='none';
+function ori(e){if(e.alpha==null)return;var L=lim();if(!st.g0)st.g0={a:e.alpha,b:e.beta,x:st.x};var da=e.alpha-st.g0.a;da=((da+540)%360)-180;st.x=Math.max(-L.mx,Math.min(L.mx,st.g0.x-da/50*L.mx));st.y=Math.max(-L.my,Math.min(L.my,(e.beta-st.g0.b)/25*L.my));aplica()}
+if(!('DeviceOrientationEvent' in window)||FINO)giro.style.display='none';
 giro.onclick=function(){if(st.gyro){st.gyro=false;removeEventListener('deviceorientation',ori);giro.classList.remove('on');return}
  var liga=function(){st.gyro=true;st.g0=null;addEventListener('deviceorientation',ori);giro.classList.add('on');some()};
  if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(function(r){if(r==='granted')liga()}).catch(function(){})}else liga()};
