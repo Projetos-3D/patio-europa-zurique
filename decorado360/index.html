@@ -35,6 +35,7 @@ button,a{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text
 #chips::-webkit-scrollbar{display:none}
 #chips button{flex:none;height:44px;padding:0 14px;border-radius:99px;background:var(--glass);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #chips a.sf{flex:none;height:44px;display:flex;align-items:center;padding:0 14px;border-radius:99px;background:rgba(10,14,28,.5);border:1px dashed var(--line);font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}#chips a.sf small{font-weight:600;margin-left:6px;color:var(--accent);font-size:10.5px}
+#k.ia{background:#d2a15a;color:#14110b}
 #chips button.on{background:#fff;color:#0b1530;border-color:#fff}
 #chips button small{font-weight:500;opacity:.7;margin-left:4px}
 #dica{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);z-index:2;pointer-events:none;background:rgba(7,11,24,.6);border:1px solid var(--line);border-radius:99px;padding:10px 16px;font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;transition:opacity .6s;white-space:nowrap}
@@ -54,24 +55,26 @@ button,a{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text
 <div id="dica">↔ Arraste para olhar em volta</div>
 <div id="tx"><div id="k"></div><div id="t"></div><div id="s"></div></div>
 <div id="nav"><button class="seta" id="ant" aria-label="Cômodo anterior">◀</button><div id="chips"></div><button class="seta" id="prox" aria-label="Próximo cômodo">▶</button></div>
-<div id="aviso">Fotos reais do decorado (book JNZ). Quartos, suíte e banhos sem foto no book: veja no 3D da planta. Imagens ilustrativas · <b>Powered by Elora Core AI</b></div>
+<div id="aviso">Fotos reais do decorado (book JNZ). Suíte e dormitório: imagens ilustrativas no estilo do decorado. Imagens ilustrativas · <b>Powered by Elora Core AI</b></div>
 <script>
 var C=[
  {id:'sala',f:'living-belvoir.webp',n:'Sala de estar e jantar',p:'Planta Belvoir · 75 m²',t:'Living integrado ao jantar, com painel de madeira e TV. É a sala do apartamento que você percorre no 3D.'},
  {id:'cozinha',f:'cozinha-limmat.webp',n:'Cozinha',p:'Decorado Limmat',t:'Cozinha do decorado da planta Limmat. A cozinha da Belvoir segue o mesmo padrão de acabamento.'},
  {id:'varanda',f:'gourmet-belvoir.webp',n:'Varanda gourmet',p:'Planta Belvoir · 75 m²',t:'Varanda gourmet integrada à sala, com bancada e mesa para receber.'},
- {id:'living-peter',f:'living-peter.webp',n:'Living',p:'Planta Peter · 81 m²',t:'Living do decorado da planta Peter, com 3 dormitórios.'},
- {id:'gourmet-peter',f:'gourmet-peter.webp',n:'Espaço gourmet',p:'Planta Peter · 81 m²',t:'Área gourmet do decorado da planta Peter.'}];
+ {id:'suite',f:'https://d8j0ntlcm91z4.cloudfront.net/user_3MtKTHx1AcnJBsOwdOnn8NMKzS8/hf_20261204_142755_f41698c4-2d28-43a1-9b5c-e6045a73e7c3.png',n:'Suíte',p:'Imagem ilustrativa',ia:1,t:'Suíte no mesmo estilo, cores e materiais das fotos do decorado. Imagem ilustrativa: o book não tem foto deste cômodo.'},
+ {id:'dormitorio',f:'https://d8j0ntlcm91z4.cloudfront.net/user_3MtKTHx1AcnJBsOwdOnn8NMKzS8/hf_20261204_142758_60e76bde-ddbc-4ea6-8e50-e8e469272fa1.png',n:'Dormitório',p:'Imagem ilustrativa',ia:1,t:'Dormitório no mesmo estilo, cores e materiais das fotos do decorado. Imagem ilustrativa: o book não tem foto deste cômodo.'},
+ {id:'living-peter',tag:'Peter',f:'living-peter.webp',n:'Living',p:'Planta Peter · 81 m²',t:'Living do decorado da planta Peter, com 3 dormitórios.'},
+ {id:'gourmet-peter',tag:'Peter',f:'gourmet-peter.webp',n:'Espaço gourmet',p:'Planta Peter · 81 m²',t:'Área gourmet do decorado da planta Peter.'}];
 var palco=document.getElementById('palco'),chips=document.getElementById('chips'),i=0,cur=null,img=null;
 var st={x:0,y:0,vx:0,vy:0,z:(matchMedia('(hover:hover) and (pointer:fine)').matches?1.12:1.35),drag:false,lx:0,ly:0,ocioso:0,auto:1,gyro:false,g0:null};
-var SF=[['Dormitório 1',4],['Dormitório 2',5],['Suíte',6],['Banhos',7]];
-chips.innerHTML=C.map(function(c,k){return '<button data-k="'+k+'">'+c.n+(k>2?'<small>Peter</small>':'')+'</button>'}).join('')+SF.map(function(x){return '<a class="sf" href="../tour/?p='+x[1]+'">'+x[0]+'<small>3D</small></a>'}).join('');
+var SF=[['Dormitório 2',5],['Banhos',7]];
+chips.innerHTML=C.map(function(c,k){return '<button data-k="'+k+'">'+c.n+(c.tag?'<small>'+c.tag+'</small>':c.ia?'<small>ilustrativa</small>':'')+'</button>'}).join('')+SF.map(function(x){return '<a class="sf" href="../tour/?p='+x[1]+'">'+x[0]+'<small>3D</small></a>'}).join('');
 function lim(){if(!img||!img.naturalWidth)return{mx:0,my:0,w:0,h:0};var W=innerWidth,H=innerHeight,s=Math.max(W/img.naturalWidth,H/img.naturalHeight)*st.z,w=img.naturalWidth*s,h=img.naturalHeight*s;return{mx:Math.max(0,(w-W)/2),my:Math.max(0,(h-H)/2),w:w,h:h}}
 function aplica(){if(!img)return;var L=lim();st.x=Math.max(-L.mx,Math.min(L.mx,st.x));st.y=Math.max(-L.my,Math.min(L.my,st.y));img.style.width=L.w+'px';img.style.height=L.h+'px';img.style.transform='translate3d('+(-L.w/2+st.x)+'px,'+(-L.h/2+st.y)+'px,0)'}
 function mostra(n){i=(n+C.length)%C.length;var c=C[i],d=document.createElement('div');d.className='cena';var fd=document.createElement('div');fd.className='fd';fd.style.backgroundImage='url('+c.f+')';var im=new Image();im.alt=c.n;im.draggable=false;im.src=c.f;d.appendChild(fd);d.appendChild(im);palco.appendChild(d);
  var pronto=function(){img=im;var L=lim();st.x=L.mx*.6;st.y=0;st.vx=0;st.vy=0;st.auto=-1;st.ocioso=0;aplica();requestAnimationFrame(function(){d.classList.add('on')});var old=cur;cur=d;if(old){old.classList.remove('on');setTimeout(function(){old.remove()},950)}};
  if(im.complete&&im.naturalWidth)pronto();else im.onload=pronto;
- document.getElementById('k').textContent=c.p+' · '+(i+1)+' de '+C.length;document.getElementById('t').textContent=c.n;document.getElementById('s').textContent=c.t;
+ document.getElementById('k').textContent=c.p+' · '+(i+1)+' de '+C.length;document.getElementById('k').classList.toggle('ia',!!c.ia);document.getElementById('t').textContent=c.n;document.getElementById('s').textContent=c.t;
  chips.querySelectorAll('button').forEach(function(b,k){b.classList.toggle('on',k===i);if(k===i)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
  try{history.replaceState(null,'','?c='+c.id)}catch(e){}
  var pr=new Image();pr.src=C[(i+1)%C.length].f}
