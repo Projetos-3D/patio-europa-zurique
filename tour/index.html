@@ -104,6 +104,7 @@ body.real #fig.on~#realTag{display:block}
 @media (orientation:landscape) and (max-height:500px){#realTag{bottom:auto;top:62px;left:auto;right:12px;transform:none}}
 body.andar #fig.fp.on{display:block!important}
 @media (max-width:640px){body.andar #fig .ph{height:15vh!important}}
+#d360{position:fixed;right:12px;top:118px;z-index:4;display:none;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:99px;background:#d2a15a;color:#14110b;font:600 13px/1.2 Montserrat,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}#d360 i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#14110b;color:#d2a15a;font-size:11px;font-weight:700}#d360 small{display:block;font-weight:500;font-size:11px;opacity:.8}body.andar #d360.on{display:flex}@media (max-width:640px){#d360{top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 190px);right:auto;left:50%;transform:translateX(-50%);white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -368,9 +369,9 @@ function melhorYaw(x, z) {
   return best
 }
 function fotoFP(c) {
-  const f = $('fig'), q = PARADAS.find(p => p.nome === c)
-  if (fp.on && q && q.foto) { const img = f.querySelector('img'); img.classList.remove('kb'); img.src = `img/foto-${q.foto}.webp`; f.querySelector('.ph').style.setProperty('--fundo', `url(img/foto-${q.foto}.webp)`); $('realTag').textContent = q.fotoTxt || 'Foto real do book Pátio Europa'; $('figNome').textContent = q.nome; void img.offsetWidth; img.classList.add('kb'); f.classList.add('on', 'fp') }
-  else { f.classList.remove('fp'); if (fp.on) f.classList.remove('on') }
+  const q = PARADAS.find(p => p.nome === c), b = $('d360'), id = { sala: 'sala', cozinha: 'cozinha', varanda: 'varanda' }[q && q.foto]
+  $('fig').classList.remove('on', 'fp')
+  if (fp.on && id) { b.href = `../decorado360/?c=${id}`; b.querySelector('b').textContent = q.nome; b.classList.add('on') } else b.classList.remove('on')
 }
 function setModo(m) {
   pausar(); cancelAnimationFrame(anim)
@@ -385,7 +386,7 @@ function setModo(m) {
     $('fig').classList.remove('on'); [...lista.querySelectorAll('button')].forEach(b => b.classList.remove('on'))
     resize(); fpLast = 0; requestAnimationFrame(fpLoop)
     $('dica').textContent = estreito() ? 'Toque no chão para andar · arraste para olhar' : 'Clique no chão para andar · arraste para olhar'; $('dica').style.opacity = 1; clearTimeout(window.__dl); window.__dl = setTimeout(() => $('dica').style.opacity = 0, 2600)
-  } else { $('fig').classList.remove('fp'); resize(); ir(m === 'casa' ? 0 : atual) }
+  } else { $('fig').classList.remove('fp'); $('d360').classList.remove('on'); resize(); ir(m === 'casa' ? 0 : atual) }
 }
 let casa = false
 
@@ -478,5 +479,6 @@ if (qs.get('modo') === 'andar') { /*modo360*/ document.body.classList.remove('re
 if (qs.has('mais')) $('mais').click()
 window.__ok = true
 </script>
+<a id="d360" href="../decorado360/"><i>360°</i><span>Ver o decorado em 360°<small><b></b> · foto real do decorado</small></span></a>
 </body>
 </html>
