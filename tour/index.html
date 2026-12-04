@@ -102,6 +102,8 @@ body.real #fig.on figcaption,body.real #fig.on>p{display:none}
 body.real #fig.on~#realTag{display:block}
 @media (max-width:760px){#realTag{bottom:auto;top:178px}}
 @media (orientation:landscape) and (max-height:500px){#realTag{bottom:auto;top:62px;left:auto;right:12px;transform:none}}
+body.andar #fig.fp.on{display:block!important}
+@media (max-width:640px){body.andar #fig .ph{height:15vh!important}}
 </style>
 </head>
 <body>
@@ -203,6 +205,16 @@ for (const [t, x0, y0, x1, y1] of MOVEIS) {
   m.position.set(X((x0 + x1) / 2), h / 2, Z((y0 + y1) / 2)); m.castShadow = m.receiveShadow = true; deco.add(m)
 }
 scene.add(deco)
+/* TV da sala: vídeo do empreendimento em loop, sem som */
+const tvVideo = Object.assign(document.createElement('video'), { src: '../passeio/passeio-fotos.mp4', muted: true, loop: true, playsInline: true, autoplay: true, preload: 'auto', crossOrigin: 'anonymous' })
+tvVideo.setAttribute('playsinline', ''); tvVideo.setAttribute('muted', '')
+const tvPlay = () => { tvVideo.play().catch(() => {}) }; tvPlay(); addEventListener('pointerdown', tvPlay, { once: true })
+const tvTex = new THREE.VideoTexture(tvVideo); tvTex.colorSpace = THREE.SRGBColorSpace
+const tvW = 1.45, tvH = tvW * 9 / 16, tvX = X(0.56) + 0.06, tvZ = Z(0.765)
+const tvMoldura = new THREE.Mesh(new THREE.BoxGeometry(0.04, tvH + 0.06, tvW + 0.06), new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.4 }))
+tvMoldura.position.set(tvX - 0.02, 1.3, tvZ); deco.add(tvMoldura)
+const tvTela = new THREE.Mesh(new THREE.PlaneGeometry(tvW, tvH), new THREE.MeshBasicMaterial({ map: tvTex, toneMapped: false }))
+tvTela.rotation.y = Math.PI / 2; tvTela.position.set(tvX + 0.002, 1.3, tvZ); deco.add(tvTela)
 /* ESTILOS DE DECORAÇÃO: só mudam cor e acabamento dos móveis (sugestão ilustrativa). Paredes, piso, aberturas e medidas não mudam. */
 const madeira = (c, r = .7) => [c, r, 0]
 const ESTILOS = {
@@ -347,7 +359,7 @@ function fpLoop(t) {
     else { let da = Math.atan2(dx, dz) - fp.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); fp.yaw += da * Math.min(1, dt * 6); if (Math.abs(da) < 0.6 && !mover(Math.min(dd, 1.3 * dt))) fp.alvo = null }
   }
   const c = comodoEm(fp.pos.x, fp.pos.z)
-  if (c !== fpComodo) { fpComodo = c; $('nome').textContent = c || 'Navegação livre' }
+  if (c !== fpComodo) { fpComodo = c; $('nome').textContent = c || 'Navegação livre'; fotoFP(c) }
   render(); requestAnimationFrame(fpLoop)
 }
 function melhorYaw(x, z) {
@@ -355,20 +367,25 @@ function melhorYaw(x, z) {
   for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; let d = 0; while (d < 8 && livre(x + Math.sin(a) * (d + .1), z + Math.cos(a) * (d + .1))) d += .1; if (d > bd) { bd = d; best = a } }
   return best
 }
+function fotoFP(c) {
+  const f = $('fig'), q = PARADAS.find(p => p.nome === c)
+  if (fp.on && q && q.foto) { const img = f.querySelector('img'); img.classList.remove('kb'); img.src = `img/foto-${q.foto}.webp`; f.querySelector('.ph').style.setProperty('--fundo', `url(img/foto-${q.foto}.webp)`); $('realTag').textContent = q.fotoTxt || 'Foto real do book Pátio Europa'; $('figNome').textContent = q.nome; void img.offsetWidth; img.classList.add('kb'); f.classList.add('on', 'fp') }
+  else { f.classList.remove('fp'); if (fp.on) f.classList.remove('on') }
+}
 function setModo(m) {
   pausar(); cancelAnimationFrame(anim)
   const era = fp.on; fp.on = m === 'andar'; casa = m === 'casa'
   document.body.classList.toggle('andar', fp.on)
   for (const [id, mm] of [['mTour', 'tour'], ['mCasa', 'casa'], ['mAndar', 'andar']]) $(id).classList.toggle('on', mm === m)
   if (fp.on) {
-    if (!era) { fp.pos.set(X(.66), olho, Z(.62)); if (!livre(fp.pos.x, fp.pos.z)) fp.pos.set(X(.62), olho, Z(.55)); fp.yaw = melhorYaw(fp.pos.x, fp.pos.z); fp.pitch = -0.1 }
+    if (!era) { fp.pos.set(X(.77), olho, Z(.55)); if (!livre(fp.pos.x, fp.pos.z)) fp.pos.set(X(.66), olho, Z(.62)); fp.yaw = Math.atan2(X(0.565) - fp.pos.x, Z(0.765) - fp.pos.z); fp.pitch = -0.02 }
     $('passo').textContent = 'Navegação livre'; fpComodo = ''; $('area').textContent = ''
     $('tags').innerHTML = '<span class="tag e">Paredes na altura de 2,60 m (estimada)</span>'
     $('nota').textContent = estreito() ? 'Toque no chão para andar até lá. Arraste para olhar em volta. Use as setas para andar e virar.' : 'Clique no chão para andar até lá. Arraste para olhar em volta. Teclado: setas ou W A S D.'
     $('fig').classList.remove('on'); [...lista.querySelectorAll('button')].forEach(b => b.classList.remove('on'))
     resize(); fpLast = 0; requestAnimationFrame(fpLoop)
     $('dica').textContent = estreito() ? 'Toque no chão para andar · arraste para olhar' : 'Clique no chão para andar · arraste para olhar'; $('dica').style.opacity = 1; clearTimeout(window.__dl); window.__dl = setTimeout(() => $('dica').style.opacity = 0, 2600)
-  } else { resize(); ir(m === 'casa' ? 0 : atual) }
+  } else { $('fig').classList.remove('fp'); resize(); ir(m === 'casa' ? 0 : atual) }
 }
 let casa = false
 
