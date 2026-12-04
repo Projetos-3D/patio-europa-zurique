@@ -185,7 +185,7 @@ teto.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.repla
 const chao = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0x9aa59a, roughness: 1 }))
 chao.rotation.x = -Math.PI / 2; chao.position.y = -0.02; chao.receiveShadow = true; scene.add(chao)
 
-const matParede = new THREE.MeshStandardMaterial({ color: 0xf2f0ea, roughness: 0.92 })
+const matParede = new THREE.MeshStandardMaterial({ color: 0xe8e2d8, roughness: 0.92 })
 const paredes = new THREE.Group()
 for (const [x0, y0, x1, y1] of PAREDES) {
   const w = Math.max((x1 - x0) * W, 0.02), d = Math.max((y1 - y0) * D, 0.02)
@@ -197,7 +197,7 @@ scene.add(paredes)
 
 /* móveis ilustrativos: caixas simples sobre o desenho da planta mobiliada */
 const ALT = { cama: 0.5, armario: 1.25, sofa: 0.8, rack: 0.5, bancada: 0.9, mesa: 0.76, maquina: 0.85, escrivaninha: 0.75, centro: 0.4, geladeira: 1.8 }
-const COR = { cama: 0xe9e6df, armario: 0xc9b49a, sofa: 0x6b625a, rack: 0xa88763, bancada: 0x7d7d7d, mesa: 0xa47a52, maquina: 0xe6e6e6, escrivaninha: 0xa88763, centro: 0xa88763, geladeira: 0xcfd3d6 }
+const COR = { cama: 0xe6dccb, armario: 0xc9a27a, sofa: 0x5d6c4b, rack: 0x8f5f3b, bancada: 0x9d9890, mesa: 0xc39463, maquina: 0xe6e6e6, escrivaninha: 0xb58658, centro: 0xc39463, geladeira: 0xb7babd }
 const deco = new THREE.Group()
 const matMovel = {}
 for (const [t, x0, y0, x1, y1] of MOVEIS) {
@@ -206,12 +206,26 @@ for (const [t, x0, y0, x1, y1] of MOVEIS) {
   m.position.set(X((x0 + x1) / 2), h / 2, Z((y0 + y1) / 2)); m.castShadow = m.receiveShadow = true; deco.add(m)
 }
 scene.add(deco)
+/* ripado de madeira atrás da TV, como na foto do living Belvoir */
+{
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512; const g = cv.getContext('2d')
+  g.fillStyle = '#3a2416'; g.fillRect(0, 0, 512, 512)
+  for (let x = 0; x < 512; x += 32) { const v = 150 + Math.floor(Math.random() * 25); g.fillStyle = `rgb(${v},${Math.floor(v * .62)},${Math.floor(v * .38)})`; g.fillRect(x + 4, 0, 24, 512); g.fillStyle = 'rgba(255,255,255,.06)'; for (let y = 0; y < 512; y += 7) g.fillRect(x + 4 + Math.random() * 20, y, 1, 5) }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping
+  const zL = (0.95 - 0.58) * D; t.repeat.set(zL / 0.6, 1)
+  const ripado = new THREE.Mesh(new THREE.PlaneGeometry(zL, PE - 0.02), new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 }))
+  ripado.rotation.y = Math.PI / 2; ripado.position.set(X(0.56) + 0.056, (PE - 0.02) / 2, Z((0.58 + 0.95) / 2)); ripado.receiveShadow = true; deco.add(ripado)
+  /* sanca com LED quente no teto da sala */
+  const led = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, zL), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }))
+  led.position.set(X(0.56) + 0.12, PE - 0.06, Z((0.58 + 0.95) / 2)); deco.add(led)
+  const luzLed = new THREE.PointLight(0xffc98a, 0.9, 4.5, 2); luzLed.position.set(X(0.56) + 0.5, PE - 0.3, Z(0.765)); deco.add(luzLed)
+}
 /* TV da sala: vídeo do empreendimento em loop, sem som */
 const tvVideo = Object.assign(document.createElement('video'), { src: '../passeio/passeio-fotos.mp4', muted: true, loop: true, playsInline: true, autoplay: true, preload: 'auto', crossOrigin: 'anonymous' })
 tvVideo.setAttribute('playsinline', ''); tvVideo.setAttribute('muted', '')
 const tvPlay = () => { tvVideo.play().catch(() => {}) }; tvPlay(); addEventListener('pointerdown', tvPlay, { once: true })
 const tvTex = new THREE.VideoTexture(tvVideo); tvTex.colorSpace = THREE.SRGBColorSpace
-const tvW = 1.45, tvH = tvW * 9 / 16, tvX = X(0.56) + 0.06, tvZ = Z(0.765)
+const tvW = 1.45, tvH = tvW * 9 / 16, tvX = X(0.56) + 0.09, tvZ = Z(0.765)
 const tvMoldura = new THREE.Mesh(new THREE.BoxGeometry(0.04, tvH + 0.06, tvW + 0.06), new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.4 }))
 tvMoldura.position.set(tvX - 0.02, 1.3, tvZ); deco.add(tvMoldura)
 const tvTela = new THREE.Mesh(new THREE.PlaneGeometry(tvW, tvH), new THREE.MeshBasicMaterial({ map: tvTex, toneMapped: false }))
