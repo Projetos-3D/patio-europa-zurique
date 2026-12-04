@@ -40,7 +40,7 @@ button.on{background:#fff;color:#111;border-color:#fff}
  #aviso{left:8px;right:8px;bottom:6px;font-size:10px;padding:5px 8px}
 }
 </style>
-</head>
+<style id="elora-marca-css">.elora-marca{position:fixed;z-index:2147483000;pointer-events:none;user-select:none;-webkit-user-drag:none;width:clamp(170px,24vw,330px);opacity:.3;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 0 5px rgba(0,0,0,.45))}@media print{.elora-marca{opacity:.3}}</style></head>
 <body>
 <div id="brand" class="glass"><h1>Pátio Europa · Mapa de cores</h1><p>Planta Belvoir · 75,29 m² · uma cor por material</p></div>
 <div id="tog" class="glass"><button id="bTeto">Teto</button><button id="bInv">Inventário</button><button id="bCam">Caminhos A B C</button><button id="bTop">Vista de cima</button></div>
@@ -170,5 +170,5 @@ if (q.has('top')) liga('bTop', true)
 if (innerWidth > 760) document.getElementById('bInv').classList.add('on')
 if (q.has('limpo')) document.querySelectorAll('.glass').forEach(e => e.style.display = 'none')
 </script>
-</body>
+<img class="elora-marca" src="../elora-marca.webp" alt="Elora Core AI" draggable="false"></body>
 </html>

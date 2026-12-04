@@ -46,7 +46,7 @@ input[type=range]{flex:1;accent-color:#f7b928}
  #comodos{font-size:10.5px;line-height:1.45}
 }
 </style>
-</head>
+<style id="elora-marca-css">.elora-marca{position:fixed;z-index:2147483000;pointer-events:none;user-select:none;-webkit-user-drag:none;width:clamp(170px,24vw,330px);opacity:.3;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 0 5px rgba(0,0,0,.45))}@media print{.elora-marca{opacity:.3}}</style></head>
 <body>
 <header><div><h1>Pátio Europa · Passeio Social</h1><p>Planta Belvoir · mapa de cores · altura do olhar 1,60 m</p></div></header>
 <div id="topo"><div id="comodos"><b>Cômodos no caminho</b></div></div>
@@ -181,5 +181,5 @@ window.__quadro = tt => { t = tt; draw(); return true }
 window.__tab = () => tab.filter((_, i) => i % 3 === 0).map(f => [f.pos.x + W / 2, f.pos.z + D / 2])
 window.__ok = true
 </script>
-<div id="pe-pw" style="position:fixed;right:10px;top:max(8px,env(safe-area-inset-top));z-index:9;pointer-events:none;font:500 10px/1.2 Montserrat,system-ui,sans-serif;color:#c9ccd8;background:rgba(7,11,24,.55);padding:4px 9px;border-radius:99px">Powered by Elora Core AI</div></body>
+<div id="pe-pw" style="position:fixed;right:10px;top:max(8px,env(safe-area-inset-top));z-index:9;pointer-events:none;font:500 10px/1.2 Montserrat,system-ui,sans-serif;color:#c9ccd8;background:rgba(7,11,24,.55);padding:4px 9px;border-radius:99px">Powered by Elora Core AI</div><img class="elora-marca" src="../elora-marca.webp" alt="Elora Core AI" draggable="false"></body>
 </html>

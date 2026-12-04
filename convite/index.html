@@ -9,7 +9,7 @@
 <meta property="og:description" content="Conheça a Torre Zurique em 3D: escolha o andar, a vista e o apartamento. Jacareí/SP.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://projetos-3d.github.io/patio-europa-zurique/convite/">
-<meta property="og:image" content="https://projetos-3d.github.io/patio-europa-zurique/convite/og.jpg?v=1">
+<meta property="og:image" content="https://projetos-3d.github.io/patio-europa-zurique/convite/og.jpg?v=2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#070b18">
@@ -69,7 +69,7 @@ body.aberto #foto img{transform:scale(1)}
 @media (min-width:900px){#cartao{flex-direction:row}#foto{flex:1.2;min-height:100vh;border-bottom:0;border-right:1px solid rgba(210,161,90,.35)}#foto::after{background:linear-gradient(90deg,rgba(7,11,24,0) 60%,#070b18 100%)}#txt{margin:auto 0;padding:40px 48px;flex:1;max-width:560px}}
 @media (orientation:landscape) and (max-height:520px){#cartao{flex-direction:row}#foto{min-height:100vh;flex:1}#txt{margin:auto 0;padding:16px 22px;flex:1.2;overflow:auto;max-height:100vh}#txt h1{font-size:34px}.fatos{display:none}#env{width:min(60vh,300px)}}
 </style>
-</head>
+<style id="elora-marca-css">.elora-marca{position:fixed;z-index:2147483000;pointer-events:none;user-select:none;-webkit-user-drag:none;width:clamp(170px,24vw,330px);opacity:.3;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 0 5px rgba(0,0,0,.45))}@media print{.elora-marca{opacity:.3}}</style></head>
 <body>
 <canvas id="po"></canvas>
 <div id="env" role="dialog" aria-label="Convite">
@@ -112,5 +112,5 @@ for(var i=0;i<40;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()
 var t0=performance.now();function f(t){if(t-t0>14000&&abriu){g.clearRect(0,0,W,H);return}g.clearRect(0,0,W,H);for(var i=0;i<P.length;i++){var p=P[i];p.y-=p.v;if(p.y<-4){p.y=H+4;p.x=Math.random()*W}g.globalAlpha=p.a*(abriu?.5:1);g.fillStyle='#e8c27c';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}requestAnimationFrame(f)}requestAnimationFrame(f);
 })();
 </script>
-</body>
+<img class="elora-marca" src="../elora-marca.webp" alt="Elora Core AI" draggable="false"></body>
 </html>

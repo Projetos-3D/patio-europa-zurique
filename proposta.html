@@ -40,7 +40,7 @@ button.sec{background:rgba(255,255,255,.1);color:var(--txt);border:1px solid var
 @media (max-width:860px){.wrap{grid-template-columns:1fr}.row{grid-template-columns:1fr}#doc{padding:20px 16px}h1{font-size:26px}}
 @media print{body{background:#fff}.wrap{display:block;padding:0}header,.form,.msgcard,.noprint{display:none!important}#doc{padding:0;border-radius:0}.prev{border:0;padding:0;background:#fff}}
 </style>
-</head>
+<style id="elora-marca-css">.elora-marca{position:fixed;z-index:2147483000;pointer-events:none;user-select:none;-webkit-user-drag:none;width:clamp(170px,24vw,330px);opacity:.3;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 0 5px rgba(0,0,0,.45))}@media print{.elora-marca{opacity:.3}}</style></head>
 <body>
 <div class="wrap">
 <header>
@@ -148,5 +148,5 @@ $('imprimir').onclick = () => print()
 $('limpar').onclick = () => { CAMPOS.forEach(k => $(k).value = ''); chks.forEach(c => c.checked = false); atualizar() }
 atualizar()
 </script>
-<div id="pe-pw" style="position:fixed;right:10px;top:max(8px,env(safe-area-inset-top));z-index:9;pointer-events:none;font:500 10px/1.2 Montserrat,system-ui,sans-serif;color:#c9ccd8;background:rgba(7,11,24,.55);padding:4px 9px;border-radius:99px">Powered by Elora Core AI</div></body>
+<div id="pe-pw" style="position:fixed;right:10px;top:max(8px,env(safe-area-inset-top));z-index:9;pointer-events:none;font:500 10px/1.2 Montserrat,system-ui,sans-serif;color:#c9ccd8;background:rgba(7,11,24,.55);padding:4px 9px;border-radius:99px">Powered by Elora Core AI</div><img class="elora-marca" src="./elora-marca.webp" alt="Elora Core AI" draggable="false"></body>
 </html>
