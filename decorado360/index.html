@@ -66,42 +66,43 @@ button,a{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text
 <div id="dica">Arraste para olhar em 360° · toque nos círculos para andar</div>
 <div id="tx"><div id="k"></div><div id="t"></div></div>
 <div id="th"></div>
-<div id="aviso">Fotos do decorado do book JNZ, estendidas em 360°. Suíte e dormitório: imagens ilustrativas (IA) · <b>Powered by Elora Core AI</b></div>
+<div id="aviso">Fotos do decorado do book JNZ na resolução original; o resto da volta é a própria foto espelhada. Suíte e dormitório: imagens ilustrativas (IA) · <b>Powered by Elora Core AI</b></div>
 <div id="carr">Carregando o tour 360°…</div>
 <script>
 var IA1='https://d8j0ntlcm91z4.cloudfront.net/user_3MtKTHx1AcnJBsOwdOnn8NMKzS8/hf_20261204_142755_f41698c4-2d28-43a1-9b5c-e6045a73e7c3.png',
     IA2='https://d8j0ntlcm91z4.cloudfront.net/user_3MtKTHx1AcnJBsOwdOnn8NMKzS8/hf_20261204_142758_60e76bde-ddbc-4ea6-8e50-e8e469272fa1.png';
 // yaw em graus (0 = centro da foto, positivo = direita); pitch negativo = para baixo
 var C=[
- {id:'sala',pano:'360/living-belvoir.webp',th:'living-belvoir.webp',n:'Sala de estar e jantar',p:'Planta Belvoir · 75 m²',hs:[['cozinha',-15,-6],['varanda',15,-6],['suite',150,-8],['dormitorio',-150,-8],['living-peter',180,18]]},
- {id:'cozinha',pano:'360/cozinha-limmat.webp',th:'cozinha-limmat.webp',n:'Cozinha',p:'Decorado Limmat',hs:[['sala',-15,-6],['varanda',15,-6]]},
- {id:'varanda',pano:'360/gourmet-belvoir.webp',th:'gourmet-belvoir.webp',n:'Varanda gourmet',p:'Planta Belvoir · 75 m²',hs:[['sala',-15,-6],['cozinha',15,-6]]},
+ {id:'sala',N:6,f:'foto/living-belvoir.jpg',pano:'360/living-belvoir.webp',th:'living-belvoir.webp',n:'Sala de estar e jantar',p:'Planta Belvoir · 75 m²',hs:[['cozinha',-15,-6],['varanda',15,-6],['suite',150,-8],['dormitorio',-150,-8],['living-peter',180,18]]},
+ {id:'cozinha',N:6,f:'foto/cozinha-limmat.jpg',pano:'360/cozinha-limmat.webp',th:'cozinha-limmat.webp',n:'Cozinha',p:'Decorado Limmat',hs:[['sala',-15,-6],['varanda',15,-6]]},
+ {id:'varanda',N:6,f:'foto/gourmet-belvoir.jpg',pano:'360/gourmet-belvoir.webp',th:'gourmet-belvoir.webp',n:'Varanda gourmet',p:'Planta Belvoir · 75 m²',hs:[['sala',-15,-6],['cozinha',15,-6]]},
  {id:'suite',ia:IA1,pano:'360/ia.webp',th:IA1,n:'Suíte',p:'Imagem ilustrativa (IA)',hs:[['sala',-15,-6],['dormitorio',15,-6]]},
  {id:'dormitorio',ia:IA2,pano:'360/ia.webp',th:IA2,n:'Dormitório',p:'Imagem ilustrativa (IA)',hs:[['sala',-15,-6],['suite',15,-6]]},
- {id:'living-peter',pano:'360/living-peter.webp',th:'living-peter.webp',n:'Living Peter',p:'Planta Peter · 81 m²',hs:[['gourmet-peter',22,-6],['sala',-22,-6]]},
- {id:'gourmet-peter',pano:'360/gourmet-peter.webp',th:'gourmet-peter.webp',n:'Gourmet Peter',p:'Planta Peter · 81 m²',hs:[['living-peter',-22,-6],['sala',22,-6]]}
+ {id:'living-peter',N:4,f:'foto/living-peter.jpg',pano:'360/living-peter.webp',th:'living-peter.webp',n:'Living Peter',p:'Planta Peter · 81 m²',hs:[['gourmet-peter',22,-6],['sala',-22,-6]]},
+ {id:'gourmet-peter',N:4,f:'foto/gourmet-peter.jpg',pano:'360/gourmet-peter.webp',th:'gourmet-peter.webp',n:'Gourmet Peter',p:'Planta Peter · 81 m²',hs:[['living-peter',-22,-6],['sala',22,-6]]}
 ];
 var BY={};C.forEach(function(c,i){c.i=i;BY[c.id]=c});
 var $=function(s){return document.querySelector(s)};
 var cv=$('#gl'),gl=cv.getContext('webgl',{antialias:false,alpha:false})||cv.getContext('experimental-webgl');
 var VS='attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}';
-var FS='precision highp float;varying vec2 v;uniform sampler2D a,b;uniform float m,yaw,pit,tf,asp;\n'+
-'vec4 S(sampler2D t,vec3 d){float lo=atan(d.x,d.z);float la=asin(clamp(d.y,-1.,1.));return texture2D(t,vec2(lo/6.2831853+.5,.5-la/3.1415927));}\n'+
+var FS='precision highp float;varying vec2 v;uniform sampler2D a,b,fa,fb;uniform float m,yaw,pit,tf,asp,ha,hb,ra,rb,ua,ub;\n'+
+'vec4 S(sampler2D t,sampler2D f,float h,float r,float on,vec3 d){float lo=atan(d.x,d.z);float la=asin(clamp(d.y,-1.,1.));vec4 c=texture2D(t,vec2(lo/6.2831853+.5,.5-la/3.1415927));\n'+
+' if(on>0.){float x=lo/h,y=tan(clamp(la,-1.5,1.5))/tan(h)*r;if(abs(x)<1.&&abs(y)<1.){vec4 p=texture2D(f,vec2((x+1.)*.5,(1.-y)*.5));float e=min(1.-abs(x),1.-abs(y));c=mix(c,p,smoothstep(0.,.012,e));}}return c;}\n'+
 'void main(){vec3 d=normalize(vec3(v.x*tf*asp,v.y*tf,1.));float cp=cos(pit),sp=sin(pit);d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);\n'+
-'vec4 c=S(a,d);if(m>0.){c=mix(c,S(b,d),m);}gl_FragColor=c;}';
+'vec4 c=S(a,fa,ha,ra,ua,d);if(m>0.){c=mix(c,S(b,fb,hb,rb,ub,d),m);}gl_FragColor=c;}';
 function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
 var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
 var bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
 var lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
-var U={};['a','b','m','yaw','pit','tf','asp'].forEach(function(n){U[n]=gl.getUniformLocation(pr,n)});
-gl.uniform1i(U.a,0);gl.uniform1i(U.b,1);
+var U={};['a','b','fa','fb','m','yaw','pit','tf','asp','ha','hb','ra','rb','ua','ub'].forEach(function(n){U[n]=gl.getUniformLocation(pr,n)});
+gl.uniform1i(U.a,0);gl.uniform1i(U.b,1);gl.uniform1i(U.fa,3);gl.uniform1i(U.fb,4);
 var TX={};
 function tex(url,cb){if(TX[url])return cb(TX[url]);var im=new Image();im.onload=function(){gl.activeTexture(gl.TEXTURE2);var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);TX[url]=t;cb(t)};im.src=url}
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);t.w=im.naturalWidth;t.h=im.naturalHeight;TX[url]=t;cb(t)};im.src=url}
 // estado da câmera
 var yaw=0,pit=0,fov=78,vy=0,vp=0,auto=true,gyro=false,g0=null,gy=0,gp=0,mix=0,cur=null,nxt=null,anim=null,W=1,H=1,DPR=1;
 var FOVMIN=35,FOVMAX=95,FOVBASE=innerWidth<innerHeight?88:72;fov=FOVBASE;
-function rs(){DPR=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.5:2);W=innerWidth;H=innerHeight;cv.width=W*DPR|0;cv.height=H*DPR|0;gl.viewport(0,0,cv.width,cv.height)}
+function rs(){DPR=Math.min(devicePixelRatio||1,3);W=innerWidth;H=innerHeight;cv.width=W*DPR|0;cv.height=H*DPR|0;gl.viewport(0,0,cv.width,cv.height)}
 addEventListener('resize',rs);rs();
 var R=Math.PI/180;
 function proj(yd,pd){ // direção -> tela
@@ -112,22 +113,28 @@ var SVG='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" s
 function montaHS(c){var h=$('#hss');h.innerHTML='';c.hs.forEach(function(s){var d=document.createElement('button');d.className='hs';d.innerHTML='<i>'+SVG+'</i><span>'+BY[s[0]].n+'</span>';d._s=s;
  d.addEventListener('click',function(e){e.stopPropagation();vai(s[0],s[1])});h.appendChild(d)})}
 var iaB=$('#ia .bl'),iaN=$('#ia .nt'),iaW=0,iaH=0;
+function carrega(c,cb){tex(c.pano,function(t){if(!c.f)return cb(t,null);tex(c.f,function(f){cb(t,f)})})}
+function liga(slot,c,t,f){gl.activeTexture(slot?gl.TEXTURE1:gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);
+ if(f){gl.activeTexture(slot?gl.TEXTURE4:gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,f)}
+ var h=c.N?Math.PI/c.N:0.5;gl.uniform1f(slot?U.hb:U.ha,h);gl.uniform1f(slot?U.rb:U.ra,f?f.w/f.h:1);gl.uniform1f(slot?U.ub:U.ua,f?1:0);
+ if(f){c.vf=2*Math.atan(Math.tan(h)*f.h/f.w)/R;c.srcpr=(f.w/2)/Math.tan(h)}}
+function fovBase(c){var b=c.vf?Math.min(FOVMAX,c.vf+(W<H?2:6)):FOVBASE;return Math.max(b,fovMin(c))}
+function fovMin(c){if(!c||!c.srcpr)return FOVMIN;return Math.max(FOVMIN,2*Math.atan((H/2)/(1.6*c.srcpr))/R)}
 function vai(id,dirYaw){var c=BY[id];if(anim||(cur&&cur.id===id))return;
  history.replaceState(null,'','?'+id);
- tex(c.pano,function(t){
+ carrega(c,function(t,f){
   if(c.ia){iaN.onload=function(){iaW=iaN.naturalWidth;iaH=iaN.naturalHeight};iaN.src=c.ia;iaB.src=c.ia}
-  if(!cur){cur=c;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);fim(c);$('#carr').classList.add('sai');return}
-  // anda: vira para o ponto, aproxima e funde com o próximo ambiente
+  if(!cur){cur=c;liga(0,c,t,f);fov=fovBase(c);fim(c);$('#carr').classList.add('sai');return}
   var y0=yaw,f0=fov,alvo=dirYaw==null?yaw:dirYaw*R,t0=performance.now();var dy=((alvo-gy-y0+Math.PI*3)%(Math.PI*2))-Math.PI;
-  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,t);$('#hss').innerHTML='';
+  liga(1,c,t,f);$('#hss').innerHTML='';
   anim=function(now){var k=Math.min(1,(now-t0)/1100),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
-   yaw=y0+dy*Math.min(1,e*1.6);fov=f0-(f0-48)*e;mix=Math.max(0,(k-.35)/.65);
-   if(k>=1){anim=null;mix=0;cur=c;yaw=0-gy;fov=FOVBASE;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);fim(c)}};
+   yaw=y0+dy*Math.min(1,e*1.6);fov=f0-(f0-Math.max(48,fovMin(cur)))*e;mix=Math.max(0,(k-.35)/.65);
+   if(k>=1){anim=null;mix=0;cur=c;yaw=0-gy;pit=0;liga(0,c,t,f);fov=fovBase(c);fim(c)}};
  })}
 function fim(c){$('#k').textContent=c.p;$('#k').className=c.ia?'ia':'';$('#t').textContent=c.n;$('#ia').style.display=c.ia?'block':'none';montaHS(c);
  [].forEach.call(document.querySelectorAll('#th button'),function(b){b.classList.toggle('on',b._id===c.id);if(b._id===c.id)b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})});
  // pré-carrega vizinhos
- c.hs.forEach(function(s){tex(BY[s[0]].pano,function(){})})}
+ c.hs.forEach(function(s){carrega(BY[s[0]],function(){})})}
 C.forEach(function(c){var b=document.createElement('button');b._id=c.id;b.innerHTML='<img alt="" src="'+c.th+'"><b>'+c.n+'</b>';b.onclick=function(){vai(c.id)};$('#th').appendChild(b)});
 // interação
 var pal=$('#palco'),arr=null,pts={},pin=null;
@@ -135,11 +142,11 @@ function para(){if(auto){auto=false;$('#auto').classList.remove('on')}$('#dica')
 pal.addEventListener('pointerdown',function(e){if(e.target.closest('.hs'))return;pal.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];para();vy=vp=0;
  var k=Object.keys(pts);if(k.length===2){var a=pts[k[0]],b=pts[k[1]];pin=[Math.hypot(a[0]-b[0],a[1]-b[1]),fov]}else arr=[e.clientX,e.clientY,performance.now()]});
 pal.addEventListener('pointermove',function(e){if(!pts[e.pointerId])return;pts[e.pointerId]=[e.clientX,e.clientY];var k=Object.keys(pts);
- if(k.length===2&&pin){var a=pts[k[0]],b=pts[k[1]];fov=Math.max(FOVMIN,Math.min(FOVMAX,pin[1]*pin[0]/Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1]))));return}
+ if(k.length===2&&pin){var a=pts[k[0]],b=pts[k[1]];fov=Math.max(fovMin(cur),Math.min(FOVMAX,pin[1]*pin[0]/Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1]))));return}
  if(!arr||anim)return;var dx=e.clientX-arr[0],dy=e.clientY-arr[1],s=(fov*R)/H;yaw-=dx*s;pit+=dy*s;pit=Math.max(-1.35,Math.min(1.35,pit));var now=performance.now(),dt=Math.max(8,now-arr[2]);vy=-dx*s/dt*16;vp=dy*s/dt*16;arr=[e.clientX,e.clientY,now]});
 function up(e){delete pts[e.pointerId];if(Object.keys(pts).length<2)pin=null;if(!Object.keys(pts).length)arr=null}
 pal.addEventListener('pointerup',up);pal.addEventListener('pointercancel',up);
-pal.addEventListener('wheel',function(e){e.preventDefault();para();fov=Math.max(FOVMIN,Math.min(FOVMAX,fov+e.deltaY*.05))},{passive:false});
+pal.addEventListener('wheel',function(e){e.preventDefault();para();fov=Math.max(fovMin(cur),Math.min(FOVMAX,fov+e.deltaY*.05))},{passive:false});
 $('#auto').onclick=function(){auto=!auto;this.classList.toggle('on',auto)};
 $('#tela').onclick=function(){var d=document.documentElement;if(!document.fullscreenElement){(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)}else document.exitFullscreen()};
 function ori(e){if(e.alpha==null)return;var o=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
